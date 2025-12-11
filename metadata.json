@@ -1,0 +1,8 @@
+{
+  "name": "ScriptSync",
+  "description": "A smart video transcription and editing tool. Record meetings, generate transcriptions using Gemini, and edit the video by simply editing the text.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
