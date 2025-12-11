@@ -1,6 +1,6 @@
 import React from 'react';
 import { SummaryResult } from '../types';
-import { CheckCircle2, Copy, X } from 'lucide-react';
+import { CheckCircle2, Copy, X, Mail } from 'lucide-react';
 
 interface SummaryViewProps {
   data: SummaryResult;
@@ -8,6 +8,26 @@ interface SummaryViewProps {
 }
 
 const SummaryView: React.FC<SummaryViewProps> = ({ data, onClose }) => {
+  
+  const generateTextContent = () => {
+     const actionItemsText = data.actionItems.length > 0 
+      ? data.actionItems.map(i => `- ${i}`).join('\n')
+      : 'No specific action items detected.';
+
+     return `MEETING SUMMARY\n\n${data.summary}\n\nKEY ACTION ITEMS\n${actionItemsText}`;
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(generateTextContent());
+    alert("Copied to clipboard!");
+  };
+
+  const handleEmail = () => {
+    const subject = encodeURIComponent("Meeting Summary & Action Items");
+    const body = encodeURIComponent(generateTextContent());
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-xl shadow-2xl flex flex-col max-h-[90vh]">
@@ -59,13 +79,15 @@ const SummaryView: React.FC<SummaryViewProps> = ({ data, onClose }) => {
 
         {/* Footer */}
         <div className="p-6 border-t border-slate-800 bg-slate-800/30 flex justify-end gap-3">
+           <button 
+             onClick={handleEmail}
+             className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors border border-slate-600 hover:border-slate-500"
+          >
+            <Mail className="w-4 h-4" /> Share via Email
+          </button>
           <button 
-             onClick={() => {
-                const text = `Summary:\n${data.summary}\n\nAction Items:\n${data.actionItems.map(i => `- ${i}`).join('\n')}`;
-                navigator.clipboard.writeText(text);
-                alert("Copied to clipboard!");
-             }}
-             className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+             onClick={handleCopy}
+             className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors border border-slate-600 hover:border-slate-500"
           >
             <Copy className="w-4 h-4" /> Copy Text
           </button>
